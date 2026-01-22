@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6200ee">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Lista de Vôlei</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            color: #6200ee;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .emoji-ball {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-primary {
+            color: #6200ee;
+        }
+
+        .stat-secondary {
+            color: #03dac6;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .add-button {
+            background: #6200ee;
+            color: white;
+            border: none;
+            border-radius: 28px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(98, 0, 238, 0.3);
+        }
+
+        .add-button:hover {
+            background: #5000ca;
+        }
+
+        .list-section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .list-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .list-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-item:last-child {
+            border-bottom: none;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .player-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .player-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-button {
+            background: none;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .swap-button {
+            background: #e0e0e0;
+        }
+
+        .delete-button {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6200ee;
+        }
+
+        .list-type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .list-type-button {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .list-type-button.active {
+            border-color: #6200ee;
+            background: #6200ee;
+            color: white;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .cancel-button {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .submit-button {
+            background: #6200ee;
+            color: white;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .stat-number {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span class="emoji-ball">🏐</span>
+        <h1>Lista de Vôlei</h1>
+        <p>Gerencie sua lista de jogadores e lista de espera</p>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-number stat-primary" id="mainCount">0</div>
+            <div class="stat-label">Lista Principal</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number stat-secondary" id="waitingCount">0</div>
+            <div class="stat-label">Lista de Espera</div>
+        </div>
+    </div>
+
+    <button class="add-button" onclick="openAddModal()">
+        <span>+</span>
+        <span>Adicionar Jogador</span>
+    </button>
+
+    <div class="list-section">
+        <div class="list-header">
+            <div class="list-title">
+                <span>📋</span>
+                <span>Lista Principal (<span id="mainListCount">0</span>)</span>
+            </div>
+        </div>
+        <div id="mainList">
+            <div class="empty-state">
+                <p>Nenhum jogador na lista principal</p>
+                <p style="font-size: 13px;">Adicione jogadores para começar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="list-section">
+        <div class="list-header">
+            <div class="list-title">
+                <span>⏳</span>
+                <span>Lista de Espera (<span id="waitingListCount">0</span>)</span>
+            </div>
+        </div>
+        <div id="waitingList">
+            <div class="empty-state">
+                <p>Nenhum jogador na lista de espera</p>
+                <p style="font-size: 13px;">Movimente jogadores da lista principal ou adicione novos</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Player Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Adicionar Novo Jogador</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nome do Jogador</label>
+                    <input type="text" class="form-input" id="playerName" placeholder="Digite o nome completo">
+                </div>
+                
+                <div class="list-type-selector">
+                    <button class="list-type-button active" onclick="selectListType('main')" id="mainListBtn">
+                        Lista Principal
+                    </button>
+                    <button class="list-type-button" onclick="selectListType('waiting')" id="waitingListBtn">
+                        Lista de Espera
+                    </button>
+                </div>
+
+                <div class="form-group" id="dateField">
+                    <label class="form-label">Data do Evento</label>
+                    <input type="date" class="form-input" id="eventDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-button cancel-button" onclick="closeAddModal()">Cancelar</button>
+                <button class="modal-button submit-button" onclick="addPlayer()">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Player data structure
+        let players = [];
+        let currentListType = 'main';
+
+        // Load players from localStorage on page load
+        function loadPlayers() {
+            const savedPlayers = localStorage.getItem('volleyballPlayers');
+            if (savedPlayers) {
+                try {
+                    players = JSON.parse(savedPlayers);
+                    // Convert createdAt strings back to Date objects
+                    players = players.map(player => ({
+                        ...player,
+                        createdAt: new Date(player.createdAt)
+                    }));
+                } catch (error) {
+                    console.error('Error parsing saved players:', error);
+                    players = [];
+                }
+            }
+            renderLists();
+        }
+
+        // Save players to localStorage
+        function savePlayers() {
+            localStorage.setItem('volleyballPlayers', JSON.stringify(players));
+        }
+
+        // Render both lists
+        function renderLists() {
+            const mainPlayers = players.filter(p => p.listType === 'main');
+            const waitingPlayers = players.filter(p => p.listType === 'waiting');
+
+            // Update counters
+            document.getElementById('mainCount').textContent = mainPlayers.length;
+            document.getElementById('waitingCount').textContent = waitingPlayers.length;
+            document.getElementById('mainListCount').textContent = mainPlayers.length;
+            document.getElementById('waitingListCount').textContent = waitingPlayers.length;
+
+            // Render main list
+            const mainListElement = document.getElementById('mainList');
+            if (mainPlayers.length === 0) {
+                mainListElement.innerHTML = `
+                    <div class="empty-state">
+                        <p>Nenhum jogador na lista principal</p>
+                        <p style="font-size: 13px;">Adicione jogadores para começar</p>
+                    </div>
+                `;
+            } else {
+                mainListElement.innerHTML = mainPlayers.map(player => `
+                    <div class="player-item">
+                        <div class="player-info">
+                            <div class="player-name">${player.name}</div>
+                            ${player.eventDate ? `<div class="player-details">📅 ${formatDate(player.eventDate)}</div>` : ''}
+                        </div>
+                        <div class="player-actions">
+                            <button class="action-button swap-button" onclick="movePlayer('${player.id}', 'main')" title="Mover para lista de espera">
+                                ⇄
+                            </button>
+                            <button class="action-button delete-button" onclick="removePlayer('${player.id}')" title="Remover jogador">
+                                ×
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render waiting list
+            const waitingListElement = document.getElementById('waitingList');
+            if (waitingPlayers.length === 0) {
+                waitingListElement.innerHTML = `
+                    <div class="empty-state">
+                        <p>Nenhum jogador na lista de espera</p>
+                        <p style="font-size: 13px;">Movimente jogadores da lista principal ou adicione novos</p>
+                    </div>
+                `;
+            } else {
+                waitingListElement.innerHTML = waitingPlayers.map(player => `
+                    <div class="player-item">
+                        <div class="player-info">
+                            <div class="player-name">${player.name}</div>
+                        </div>
+                        <div class="player-actions">
+                            <button class="action-button swap-button" onclick="movePlayer('${player.id}', 'waiting')" title="Mover para lista principal">
+                                ⇄
+                            </button>
+                            <button class="action-button delete-button" onclick="removePlayer('${player.id}')" title="Remover jogador">
+                                ×
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            } catch {
+                return dateString;
+            }
+        }
+
+        // Open add player modal
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+            document.getElementById('playerName').focus();
+        }
+
+        // Close add player modal
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('playerName').value = '';
+            document.getElementById('eventDate').value = '';
+            selectListType('main');
+        }
+
+        // Select list type
+        function selectListType(type) {
+            currentListType = type;
+            
+            // Update button states
+            document.getElementById('mainListBtn').classList.toggle('active', type === 'main');
+            document.getElementById('waitingListBtn').classList.toggle('active', type === 'waiting');
+            
+            // Show/hide date field
+            const dateField = document.getElementById('dateField');
+            dateField.style.display = type === 'main' ? 'block' : 'none';
+        }
+
+        // Add new player
+        function addPlayer() {
+            const name = document.getElementById('playerName').value.trim();
+            const eventDate = document.getElementById('eventDate').value;
+
+            if (!name) {
+                alert('Por favor, informe o nome do jogador');
+                return;
+            }
+
+            if (currentListType === 'main' && !eventDate) {
+                alert('Por favor, informe a data do evento');
+                return;
+            }
+
+            const newPlayer = {
+                id: Date.now().toString(),
+                name: name,
+                eventDate: currentListType === 'main' ? eventDate : undefined,
+                listType: currentListType,
+                createdAt: new Date()
+            };
+
+            players.push(newPlayer);
+            savePlayers();
+            renderLists();
+            closeAddModal();
+            
+            // Show success feedback
+            setTimeout(() => {
+                alert('Jogador adicionado com sucesso!');
+            }, 100);
+        }
+
+        // Remove player
+        function removePlayer(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (player && confirm(`Tem certeza que deseja remover ${player.name}?`)) {
+                players = players.filter(p => p.id !== playerId);
+                savePlayers();
+                renderLists();
+            }
+        }
+
+        // Move player between lists
+        function movePlayer(playerId, currentList) {
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const newList = currentList === 'main' ? 'waiting' : 'main';
+            const action = currentList === 'main' ? 'mover para lista de espera' : 'mover para lista principal';
+            
+            if (confirm(`Tem certeza que deseja ${action} ${player.name}?`)) {
+                players = players.map(p => {
+                    if (p.id === playerId) {
+                        const updatedPlayer = { ...p, listType: newList };
+                        if (newList === 'main') {
+                            updatedPlayer.eventDate = new Date().toISOString().split('T')[0];
+                        } else {
+                            delete updatedPlayer.eventDate;
+                        }
+                        return updatedPlayer;
+                    }
+                    return p;
+                });
+                savePlayers();
+                renderLists();
+            }
+        }
+
+        // Set today's date as default for event date
+        function setTodayAsDefault() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('eventDate').value = today;
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPlayers();
+            setTodayAsDefault();
+            
+            // Close modal when clicking outside
+            document.getElementById('addModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeAddModal();
+                }
+            });
+            
+            // Handle Enter key in form
+            document.getElementById('playerName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPlayer();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
